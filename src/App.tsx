@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import logoImg from './assets/logo.png';
 
+
 // --- TYPES ---
 interface Project {
   id: string;
@@ -17,6 +18,7 @@ interface Testimonial {
   name: string;
   role: string;
   avatar: string;
+
 }
 
 interface SkillItem {
