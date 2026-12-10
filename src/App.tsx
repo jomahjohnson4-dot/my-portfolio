@@ -1,24 +1,52 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Code2,
+  Database,
+  Layers,
+  Mail,
+  MapPin,
+  Monitor,
+  Phone,
+  Send,
+  Server,
+  Shield,
+  Terminal,
+  Cpu,
+  Palette,
+  Network,
+  Workflow,
+  Copy,
+  Check,
+  Menu,
+  X,
+  ExternalLink,
+  BadgeCheck,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import logoImg from './assets/logo.png';
-
+import brandLogoImg from './assets/brand-logo-pixel.jpeg';
 
 // --- TYPES ---
+type ProjectStatus = 'LIVE' | 'SHIPPED' | 'IN PROGRESS';
+
+interface ProjectLink {
+  label: string;
+  url: string;
+}
+
 interface Project {
   id: string;
   title: string;
-  category: string;
+  status: ProjectStatus;
+  hook: string;
+  summary: string;
   tags: string[];
-  githubUrl: string;
-  image: string;
-}
-
-interface Testimonial {
-  id: string;
-  quote: string;
-  name: string;
-  role: string;
-  avatar: string;
-
+  links: ProjectLink[];
+  note?: string;
+  featured?: boolean;
 }
 
 interface SkillItem {
@@ -29,7 +57,7 @@ interface SkillItem {
 
 interface SkillCategory {
   title: string;
-  icon: string;
+  icon: React.ComponentType<{ className?: string }>;
   skills: SkillItem[];
 }
 
@@ -38,38 +66,39 @@ interface ArchStep {
   badge: string;
   description: string;
   techStack: string[];
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 // --- DATA ---
 const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    title: 'FRONTEND ARCHITECTURE',
-    icon: '🥞',
+    title: 'Frontend Architecture',
+    icon: Monitor,
     skills: [
-      { prefix: '[CORE]', name: 'HTML5 / CSS3 / JAVASCRIPT', percentage: 95 },
-      { prefix: '[STYLE]', name: 'TAILWIND CSS / UI DESIGN', percentage: 90 },
-      { prefix: '[FRAMEWORK]', name: 'REACT.JS / VITE', percentage: 88 },
-      { prefix: '[TYPES]', name: 'TYPESCRIPT', percentage: 80 },
+      { prefix: 'CORE', name: 'HTML5 / CSS3 / JavaScript', percentage: 95 },
+      { prefix: 'STYLE', name: 'Tailwind CSS / UI Design', percentage: 90 },
+      { prefix: 'FRAMEWORK', name: 'React / Vite', percentage: 88 },
+      { prefix: 'TYPES', name: 'TypeScript', percentage: 80 },
     ],
   },
   {
-    title: 'BACKEND & ENGINEERING',
-    icon: '⚡',
+    title: 'Backend & Engineering',
+    icon: Server,
     skills: [
-      { prefix: '[SERVER]', name: 'NODE.JS / EXPRESS', percentage: 85 },
-      { prefix: '[LOGIC]', name: 'REST APIS & ROUTING', percentage: 88 },
-      { prefix: '[DATA]', name: 'RELATIONAL DATABASES & SQL', percentage: 80 },
-      { prefix: '[LANG]', name: 'C++ FOUNDATIONS', percentage: 75 },
+      { prefix: 'SERVER', name: 'Node.js / Express', percentage: 85 },
+      { prefix: 'LOGIC', name: 'REST APIs & Routing', percentage: 88 },
+      { prefix: 'DATA', name: 'Relational Databases & SQL', percentage: 80 },
+      { prefix: 'LANG', name: 'C++ Foundations', percentage: 75 },
     ],
   },
   {
-    title: 'SYSTEMS & INFRASTRUCTURE',
-    icon: '⚙️',
+    title: 'Systems & Infrastructure',
+    icon: Terminal,
     skills: [
-      { prefix: '[OS]', name: 'LINUX / UBUNTU CLI', percentage: 88 },
-      { prefix: '[VCS]', name: 'GIT ARCHITECTURE & GITHUB', percentage: 90 },
-      { prefix: '[NET]', name: 'NETWORKING & PACKET TRACER', percentage: 82 },
-      { prefix: '[PROTO]', name: 'SYSTEM DIAGNOSTICS & DRIVERS', percentage: 85 },
+      { prefix: 'OS', name: 'Linux / Ubuntu CLI', percentage: 88 },
+      { prefix: 'VCS', name: 'Git Architecture & GitHub', percentage: 90 },
+      { prefix: 'NET', name: 'Networking & Packet Tracer', percentage: 82 },
+      { prefix: 'OPS', name: 'System Diagnostics & Drivers', percentage: 85 },
     ],
   },
 ];
@@ -78,30 +107,38 @@ const ARCHITECTURE_STEPS: ArchStep[] = [
   {
     title: 'REST API & Routing Layer',
     badge: 'API Gateway',
-    description: 'Structured Express/Node.js controllers handling request validation, routing, and clean HTTP status responses.',
+    description:
+      'Structured Express/Node.js controllers handling request validation, routing, and clean HTTP status responses.',
     techStack: ['Node.js', 'Express', 'TypeScript'],
+    icon: Network,
   },
   {
     title: 'Authentication & Security',
     badge: 'Middleware',
-    description: 'Stateless session validation using JSON Web Tokens (JWT), password hashing with bcrypt, and rate limiting.',
-    techStack: ['JWT', 'bcrypt', 'Rate-Limiter'],
+    description:
+      'Stateless session validation using JSON Web Tokens (JWT), password hashing with bcrypt, and rate limiting.',
+    techStack: ['JWT', 'bcrypt', 'Rate Limiter'],
+    icon: Shield,
   },
   {
     title: 'Database & Data Persistence',
     badge: 'Persistence',
-    description: 'Relational data modeling, parameterized query execution to block SQL injections, and indexed lookups.',
+    description:
+      'Relational data modeling, parameterized query execution to prevent SQL injection, and indexed lookups.',
     techStack: ['PostgreSQL', 'SQL', 'Prisma ORM'],
+    icon: Database,
   },
   {
     title: 'Performance & Caching',
     badge: 'Optimization',
-    description: 'In-memory caching strategies reducing database overhead and accelerating server response times.',
+    description:
+      'In-memory caching strategies that reduce database overhead and accelerate server response times.',
     techStack: ['Redis', 'In-Memory Cache'],
+    icon: Cpu,
   },
 ];
 
-const CODE_SNIPPET = `// Express.js REST Controller - High Performance Cache-First Data Fetching
+const CODE_SNIPPET = `// Express.js REST Controller - Cache-first data fetching
 import { Request, Response } from 'express';
 import { Redis } from 'ioredis';
 import { db } from '../config/database';
@@ -113,13 +150,13 @@ export const getUserAnalytics = async (req: Request, res: Response) => {
     const { userId } = req.params;
     const cacheKey = \`analytics:\${userId}\`;
 
-    // 1. Try fetching from Redis Cache first
+    // 1. Try fetching from Redis cache first
     const cachedData = await redis.get(cacheKey);
     if (cachedData) {
       return res.status(200).json({ source: 'cache', data: JSON.parse(cachedData) });
     }
 
-    // 2. Fallback to SQL Database on Cache Miss
+    // 2. Fallback to SQL database on cache miss
     const analytics = await db.query(
       'SELECT event_type, COUNT(*) FROM user_events WHERE user_id = $1 GROUP BY event_type',
       [userId]
@@ -136,65 +173,140 @@ export const getUserAnalytics = async (req: Request, res: Response) => {
 
 const PROJECTS: Project[] = [
   {
-    id: '1',
-    title: 'TEKeL Graphics Platform',
-    category: 'Agency Web App',
-    tags: ['JavaScript', 'Tailwind CSS'],
-    githubUrl: 'https://github.com/jomahjohnson4-dot',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+    id: 'piki-food',
+    title: 'PIKI FOOD',
+    status: 'LIVE',
+    hook: 'Fast local food ordering, built for everyday convenience.',
+    summary:
+      'A fast food ordering and delivery web platform built for local convenience, with a live public experience at pikifood.co.tz.',
+    tags: ['FOOD DELIVERY', 'E-COMMERCE', 'WEB PLATFORM', 'TANZANIA'],
+    links: [{ label: 'Live Site', url: 'https://pikifood.co.tz' }],
+    note: 'Private repo • live site available',
+    featured: true,
   },
   {
-    id: '2',
-    title: 'Creative Studio Dashboard',
-    category: 'Admin Interface',
-    tags: ['React', 'TypeScript'],
-    githubUrl: 'https://github.com/jomahjohnson4-dot',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80',
+    id: 'online-voting-system',
+    title: 'Online Voting System',
+    status: 'LIVE',
+    hook: 'A structured digital flow for trusted voting experiences.',
+    summary:
+      'A digital voting system built with TypeScript for structured online elections and role-based participation, delivered as a live web application.',
+    tags: ['TYPESCRIPT', 'WEB APP', 'CIVIC TECH', 'ROLE-BASED ACCESS'],
+    links: [
+      { label: 'Live Site', url: 'https://online-voting-system-vlzg.vercel.app/' },
+      { label: 'Source', url: 'https://github.com/jomahjohnson4-dot/online-voting-system' },
+    ],
+    featured: true,
   },
   {
-    id: '3',
-    title: 'Iyunga Web Portal Tools',
-    category: 'Web Assets',
-    tags: ['HTML5', 'CSS3', 'Git'],
-    githubUrl: 'https://github.com/jomahjohnson4-dot',
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80',
+    id: 'hualink',
+    title: 'Hualink',
+    status: 'LIVE',
+    hook: 'A full-stack product split cleanly between interface and service.',
+    summary:
+      'A full-stack web platform with separate frontend and backend services, live at hualink-frontend.vercel.app and structured for clear product growth.',
+    tags: ['FULL-STACK', 'FRONTEND', 'BACKEND', 'WEB PLATFORM'],
+    links: [
+      { label: 'Live Site', url: 'https://hualink-frontend.vercel.app/' },
+      { label: 'Frontend', url: 'https://github.com/jomahjohnson4-dot/HUALINK-FRONTEND' },
+      { label: 'Backend', url: 'https://github.com/jomahjohnson4-dot/Hualink-Backend' },
+    ],
+    featured: true,
   },
   {
-    id: '4',
-    title: 'Food Delivery Portal',
-    category: 'E-commerce UI',
-    tags: ['React', 'Tailwind CSS'],
-    githubUrl: 'https://github.com/jomahjohnson4-dot',
-    image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80',
+    id: 'globerate',
+    title: 'GlobeRate & GlobeRate-UI',
+    status: 'SHIPPED',
+    hook: 'Currency exchange clarity across languages and interfaces.',
+    summary:
+      'A multi-language currency exchange and transaction calculation platform with a dedicated UI layer, built to make conversion workflows clearer and more accessible.',
+    tags: ['JAVASCRIPT', 'FULL-STACK', 'FINTECH', 'MULTI-LANGUAGE'],
+    links: [
+      { label: 'Source (Core)', url: 'https://github.com/jomahjohnson4-dot/GLOBERATE' },
+      { label: 'Source (UI)', url: 'https://github.com/jomahjohnson4-dot/Globerate-UI' },
+    ],
+  },
+  {
+    id: 'trading-journal',
+    title: 'Trading Journal',
+    status: 'IN PROGRESS',
+    hook: 'Turn trades into reviewable data, not just memories.',
+    summary:
+      'A structured trade tracking and review application for logging decisions and outcomes, designed to help traders analyze performance with a clearer workflow.',
+    tags: ['TYPESCRIPT', 'PRODUCTIVITY', 'TRACKING', 'WEB APP'],
+    links: [
+      { label: 'Source', url: 'https://github.com/jomahjohnson4-dot/trading-journal' },
+    ],
   },
 ];
 
-const TESTIMONIALS: Testimonial[] = [
+const UNI_CHART_METRICS = [
+  { label: 'PIKI FOOD', value: 100, note: 'Live platform', color: 'bg-blue-600 dark:bg-blue-500' },
+  { label: 'Online Voting', value: 100, note: 'Live deployment', color: 'bg-emerald-600 dark:bg-emerald-500' },
+  { label: 'Hualink', value: 100, note: 'Live frontend', color: 'bg-slate-900 dark:bg-slate-200' },
+  { label: 'GlobeRate', value: 90, note: 'Shipped system', color: 'bg-blue-500 dark:bg-blue-400' },
+  { label: 'Trading Journal', value: 65, note: 'In progress', color: 'bg-amber-500 dark:bg-amber-400' },
+];
+
+const UNI_CHART_FOCUS = [
+  { name: 'Product Delivery', score: 92 },
+  { name: 'UI Clarity', score: 90 },
+  { name: 'Backend Structure', score: 86 },
+  { name: 'Live Deployment', score: 95 },
+];
+
+const SERVICES = [
   {
-    id: '1',
-    quote: 'Johnson is an exceptional developer. He understood our project vision perfectly and delivered a fast, responsive website that exceeded our expectations.',
-    name: 'Sarah Johnson',
-    role: 'CEO, Bright Solutions',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+    number: '01',
+    label: 'UI/UX & Prototyping',
+    title: 'UI & Portfolio Design',
+    price: 'From $20',
+    description:
+      'Refine an approved design direction, draft responsive client-ready dashboards, or prototype modern web layouts using clean design systems and Tailwind CSS.',
+    stack: 'Tailwind CSS / Figma / Prototyping',
+    icon: Palette,
   },
   {
-    id: '2',
-    quote: 'Professional, creative, and reliable. Johnson delivered our code on time, and his attention to detail was top-tier. Highly recommended!',
-    name: 'Michael Chen',
-    role: 'Founder, TechNova',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+    number: '02',
+    label: 'Full-Stack Launch',
+    title: 'Full Web Application',
+    price: 'From $150',
+    description:
+      'Move from static presentation to a fully responsive, deployed application powered by React, Node.js backend logic, and robust database management.',
+    stack: 'React / Express / PostgreSQL',
+    icon: Layers,
   },
   {
-    id: '3',
-    quote: 'Working with Johnson was a fantastic experience. His technical mastery in modern web tools and problem-solving skills are first-rate.',
-    name: 'Emily Davis',
-    role: 'Marketing Director',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80',
+    number: '03',
+    label: 'Custom Systems',
+    title: 'Backend Systems & APIs',
+    price: 'Scoped to project',
+    description:
+      'Custom API integrations, client authentication workflows, Linux server configuration, and optimized network routing solutions built for reliability.',
+    stack: 'Node.js / Linux / REST APIs',
+    icon: Workflow,
   },
 ];
 
 export default function App() {
   const [copied, setCopied] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [projectTab, setProjectTab] = useState<'all' | 'live' | 'uni-chart'>('all');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   const handleCopy = () => {
     navigator.clipboard.writeText(CODE_SNIPPET);
@@ -202,978 +314,997 @@ export default function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const navLinks = [
+    { href: '#about', label: 'About' },
+    { href: '#skills', label: 'Skills' },
+    { href: '#services', label: 'Services' },
+    { href: '#projects', label: 'Projects' },
+    { href: '#architecture', label: 'Architecture' },
+    { href: '#contact', label: 'Contact' },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-slate-200 font-sans selection:bg-amber-500 selection:text-black">
-      
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-[#0b1220] dark:text-slate-100 font-sans selection:bg-blue-600 selection:text-white transition-colors duration-300">
       {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-[#0a0a0c]/85 border-b border-amber-500/10">
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/90 dark:bg-[#0b1220]/90 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
           <a href="#hero" className="flex items-center gap-3 group">
-            <img 
-              src={logoImg} 
-              alt="Logo" 
-              className="w-10 h-10 rounded-full object-cover border border-amber-400/30 group-hover:scale-105 transition-transform" 
+            <img
+              src={brandLogoImg}
+              alt="Johnson Jomah logo"
+              className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 group-hover:scale-105 transition-transform duration-300 [image-rendering:pixelated]"
             />
-            <span className="font-bold text-xl text-white tracking-wide font-serif">
-              <span className="text-amber-400"></span> THERAPIST
-            </span>
+            <div className="leading-tight">
+              <span className="block font-display text-base text-slate-900 dark:text-white tracking-wide italic">
+                Johnson Jomah
+              </span>
+              <span className="block text-[10px] uppercase tracking-[0.24em] text-blue-700 dark:text-blue-400 font-extrabold">
+                Portfolio
+              </span>
+            </div>
           </a>
 
-          <div className="hidden md:flex gap-8 text-xs font-medium tracking-wider text-slate-300 uppercase">
-            <a href="#about" className="hover:text-amber-400 transition-colors">About</a>
-            <a href="#architecture" className="hover:text-amber-400 transition-colors">Architecture</a>
-            <a href="#services" className="hover:text-amber-400 transition-colors">Services</a>
-            <a href="#skills" className="hover:text-amber-400 transition-colors">Skills</a>
-            <a href="#projects" className="hover:text-amber-400 transition-colors">Projects</a>
-            <a href="#contact" className="hover:text-amber-400 transition-colors">Contact</a>
+          <div className="hidden md:flex gap-6 text-[11px] font-extrabold tracking-[0.16em] text-slate-700 dark:text-slate-300 uppercase italic">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="hover:text-blue-700 dark:hover:text-blue-400 transition-colors relative after:absolute after:left-0 after:-bottom-1 after:h-px after:w-0 after:bg-blue-700 dark:after:bg-blue-400 after:transition-all hover:after:w-full"
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
 
-          <a
-            href="#contact"
-            className="px-5 py-2.5 rounded-full text-xs font-semibold text-amber-400 border border-amber-400/40 hover:bg-amber-400 hover:text-black transition-all"
-          >
-            Let's Talk &rarr;
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400 transition-all duration-300 shadow-sm"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <span className="hidden sm:inline text-[11px] font-extrabold uppercase tracking-[0.14em] italic">
+                {theme === 'dark' ? 'Light' : 'Dark'}
+              </span>
+            </button>
+
+            <a
+              href="#contact"
+              className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold text-white bg-slate-900 dark:bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 transition-all duration-300 shadow-sm italic"
+            >
+              <span>Let&apos;s Talk</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+
+            <button
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-500 transition-colors"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {mobileOpen && (
+          <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0b1220]/95 backdrop-blur-md animate-fade-in">
+            <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-3">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="text-sm font-bold italic text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 py-2 border-b border-slate-100 dark:border-slate-800 last:border-b-0"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <a
+                href="#contact"
+                onClick={() => setMobileOpen(false)}
+                className="mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold italic text-white bg-slate-900 dark:bg-blue-600"
+              >
+                Let&apos;s Talk <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        )}
       </nav>
-        
-        {/* HERO SECTION - ULTIMATE PRO FULL-STACK INTERACTIVE DESIGN */}
-      <section id="hero" className="relative max-w-6xl mx-auto px-6 py-20 md:py-28 grid grid-cols-1 md:grid-cols-12 gap-12 items-center overflow-hidden">
-        
-        {/* Subtle Tech Grid & Ambient Background */}
-        <div className="absolute inset-0 bg-[radial-gradient(#fbbf24_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.03] pointer-events-none"></div>
-        <div className="absolute top-1/4 left-10 w-72 h-72 rounded-full bg-amber-500/10 blur-[120px] pointer-events-none"></div>
 
-        {/* Left Content Column (7 cols) */}
-        <div className="relative z-10 md:col-span-7">
-          
-          {/* Live Status Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-400 text-[11px] font-mono mb-6 backdrop-blur-md shadow-[0_0_15px_rgba(251,191,36,0.1)]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>AVAILABLE FOR FREELANCE & FULL-STACK ROLES</span>
-          </div>
+      {/* HERO */}
+      <section
+        id="hero"
+        className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-50 via-white to-white dark:from-[#0b1220] dark:via-[#0d1628] dark:to-[#0b1220] transition-colors duration-300"
+      >
+        <div className="absolute inset-0 bg-grid-soft opacity-[0.16] dark:opacity-[0.10] pointer-events-none"></div>
+        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-blue-100 dark:bg-blue-900/20 blur-3xl pointer-events-none animate-glow-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-slate-100 dark:bg-slate-800/30 blur-3xl pointer-events-none"></div>
 
-          <span className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-2 block font-mono">
-            Hello, I'm
-          </span>
-          
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight mb-4 font-serif">
-            Johnson <span className="text-amber-400 drop-shadow-[0_0_20px_rgba(251,191,36,0.3)]">Nyarusanda</span>
-          </h1>
-          
-          <p className="text-lg text-amber-200/90 font-medium mb-4 font-sans">
-            Full-Stack Developer & System Navigator
-          </p>
-          
-          <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-lg">
-            I build complete end-to-end web applications, combining responsive user interfaces with scalable backend server logic and database management under Linux environments.
-          </p>
+        <div className="relative max-w-6xl mx-auto px-6 py-20 md:py-28 grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+          {/* Left */}
+          <div className="md:col-span-7 animate-fade-in-up">
+            <p className="font-script text-2xl sm:text-3xl text-blue-700 dark:text-blue-400 mb-3">
+              Hello, I&apos;m
+            </p>
 
-          {/* Tech Stack Interactive Badges */}
-          <div className="flex flex-wrap items-center gap-2 mb-8 text-[11px] font-mono text-slate-300">
-            <span className="px-3 py-1 rounded-lg bg-[#111115] border border-amber-500/20 hover:border-amber-400/80 hover:text-amber-300 transition-all cursor-default shadow-sm hover:shadow-[0_0_10px_rgba(251,191,36,0.2)]">⚡ Node.js / Express</span>
-            <span className="px-3 py-1 rounded-lg bg-[#111115] border border-amber-500/20 hover:border-amber-400/80 hover:text-amber-300 transition-all cursor-default shadow-sm hover:shadow-[0_0_10px_rgba(251,191,36,0.2)]">⚛️ React & TypeScript</span>
-            <span className="px-3 py-1 rounded-lg bg-[#111115] border border-amber-500/20 hover:border-amber-400/80 hover:text-amber-300 transition-all cursor-default shadow-sm hover:shadow-[0_0_10px_rgba(251,191,36,0.2)]">🐧 Linux Ubuntu</span>
-            <span className="px-3 py-1 rounded-lg bg-[#111115] border border-amber-500/20 hover:border-amber-400/80 hover:text-amber-300 transition-all cursor-default shadow-sm hover:shadow-[0_0_10px_rgba(251,191,36,0.2)]">🛢️ SQL & REST APIs</span>
-          </div>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-display italic text-slate-950 dark:text-white tracking-tight leading-[1.05] mb-5">
+              Johnson <span className="text-blue-700 dark:text-blue-400">Jomah</span>
+            </h1>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="#projects"
-              className="px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.25)] hover:shadow-[0_0_30px_rgba(251,191,36,0.45)] hover:-translate-y-0.5 transition-all flex items-center gap-2 group"
-            >
-              <span>View My Work</span>
-              <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-            </a>
-            <a
-              href="https://github.com/jomahjohnson4-dot"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-6 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#111115] border border-amber-500/30 hover:border-amber-400 text-slate-200 hover:text-white hover:-translate-y-0.5 transition-all flex items-center gap-2 shadow-md"
-            >
-              <svg className="w-4 h-4 fill-current text-amber-400" viewBox="0 0 24 24">
-                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
-              </svg>
-              <span>GitHub Profile</span>
-            </a>
-          </div>
+            <p className="text-lg sm:text-xl text-slate-800 dark:text-slate-200 font-extrabold italic mb-5 max-w-2xl">
+              Full-Stack Developer <span className="text-blue-700 dark:text-blue-400">&amp;</span> Software Engineer
+            </p>
 
-        </div>
+            <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed mb-8 max-w-2xl font-semibold">
+              I build complete end-to-end web applications, combining responsive user
+              interfaces with scalable backend logic and reliable database management
+              in Linux environments. My focus is clean architecture, performance, and
+              a professional user experience.
+            </p>
 
-        {/* Right Column: 3D Animated Hero Badge + Floating Terminal Widget (5 cols) */}
-        <div className="relative md:col-span-5 flex flex-col justify-center items-center py-6">
-          
-          {/* Ambient Glowing Background */}
-          <div className="absolute w-80 h-80 rounded-full bg-gradient-to-tr from-amber-500/20 via-amber-400/10 to-transparent blur-3xl animate-pulse"></div>
-
-          {/* Main Card Container */}
-          <div className="relative group cursor-pointer">
-            
-            {/* Outer Rotating Radar Rings */}
-            <div className="absolute -inset-4 rounded-full border border-dashed border-amber-400/30 group-hover:border-amber-400/70 animate-[spin_20s_linear_infinite] group-hover:scale-105 transition-all"></div>
-            <div className="absolute -inset-8 rounded-full border border-amber-500/10 animate-[spin_35s_linear_infinite_reverse]"></div>
-
-            {/* Core Circular Hero Card */}
-            <div className="relative w-72 h-72 sm:w-80 sm:h-80 rounded-full border-2 border-amber-400/30 group-hover:border-amber-400 p-4 bg-[#0d0d12]/90 backdrop-blur-xl shadow-[0_0_50px_rgba(251,191,36,0.15)] group-hover:shadow-[0_0_80px_rgba(251,191,36,0.35)] group-hover:-translate-y-2 transition-all duration-500">
-              
-              <div className="w-full h-full rounded-full bg-gradient-to-b from-[#15151c] via-[#0d0d12] to-amber-950/20 border border-amber-400/20 group-hover:border-amber-400/50 flex flex-col justify-center items-center text-center p-6 transition-all">
-                
-                {/* Profile Image with Pulsing Glow */}
-                <div className="relative mb-3">
-                  <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 blur opacity-40 group-hover:opacity-100 transition duration-500"></div>
-                  <img 
-                    src={logoImg} 
-                    alt="Brand Logo" 
-                    className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.4)] group-hover:scale-105 transition-transform duration-500" 
-                  />
-                </div>
-
-                {/* Animated Gradient Title */}
-                <h3 className="text-lg sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-100 tracking-wider mb-1 uppercase font-serif">
-                  I AM TECH BILLIONER
-                </h3>
-
-                <p className="text-[10px] sm:text-xs text-amber-400 font-mono tracking-widest uppercase mb-3">
-                  Full-Stack Software Engineering
-                </p>
-
-                {/* Cyberpunk Terminal Badge */}
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-amber-500/30 text-[10px] font-mono text-slate-300 shadow-inner">
-                  <span className="text-amber-400 font-bold">&gt;_</span>
-                  <span className="text-amber-300">SYSTEM_ONLINE</span>
-                </div>
-
-              </div>
-
+            <div className="flex flex-wrap items-center gap-3 mb-9">
+              {[
+                { icon: Server, label: 'Node.js / Express' },
+                { icon: Code2, label: 'React & TypeScript' },
+                { icon: Terminal, label: 'Linux Ubuntu' },
+                { icon: Database, label: 'SQL & REST APIs' },
+              ].map((item) => (
+                <span
+                  key={item.label}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold italic shadow-sm hover:border-blue-200 dark:hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400 hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <item.icon className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
+                  {item.label}
+                </span>
+              ))}
             </div>
 
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="#projects"
+                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-sm font-extrabold italic hover:bg-blue-700 dark:hover:bg-blue-500 transition-all duration-300 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
+              >
+                <span>View My Work</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </a>
+              <a
+                href="https://github.com/jomahjohnson4-dot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold italic hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400 hover:-translate-y-0.5 transition-all duration-300"
+              >
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                <span>GitHub Profile</span>
+              </a>
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-8">
+              <div>
+                <p className="text-2xl font-display font-extrabold text-slate-950 dark:text-white italic">10+</p>
+                <p className="text-sm font-bold italic text-slate-500 dark:text-slate-400">Projects built</p>
+              </div>
+              <div>
+                <p className="text-2xl font-display font-extrabold text-slate-950 dark:text-white italic">End-to-End</p>
+                <p className="text-sm font-bold italic text-slate-500 dark:text-slate-400">Frontend to backend</p>
+              </div>
+              <div>
+                <p className="text-2xl font-display font-extrabold text-slate-950 dark:text-white italic">Professional</p>
+                <p className="text-sm font-bold italic text-slate-500 dark:text-slate-400">Clean, durable delivery</p>
+              </div>
+            </div>
           </div>
 
+          {/* Right */}
+          <div className="md:col-span-5 flex justify-center md:justify-end animate-fade-in-up delay-200">
+            <div className="relative w-full max-w-[34rem] flex items-center justify-center min-h-[420px] sm:min-h-[520px] md:min-h-[620px]">
+              <div className="absolute inset-0 m-auto w-[78%] h-[78%] rounded-full bg-blue-200/50 dark:bg-blue-900/25 blur-3xl animate-glow-pulse"></div>
+              <div className="absolute inset-0 m-auto w-[92%] h-[92%] rounded-full border border-blue-200/70 dark:border-blue-800/50 animate-spin-slow"></div>
+              <div className="absolute inset-0 m-auto w-[72%] h-[72%] rounded-full border border-slate-200 dark:border-slate-700 animate-spin-slow-reverse"></div>
+              <div className="absolute top-[10%] right-[10%] w-3 h-3 rounded-full bg-blue-600 dark:bg-blue-400 shadow-[0_0_0_8px_rgba(37,99,235,0.10)] animate-pulse"></div>
+              <div className="absolute bottom-[12%] left-[12%] w-2.5 h-2.5 rounded-full bg-slate-900 dark:bg-slate-200 animate-bounce"></div>
+              <div className="absolute top-[18%] left-[8%] w-16 h-16 rounded-full border border-blue-300/40 dark:border-blue-700/40 animate-float"></div>
 
+              <div className="relative w-[min(100%,30rem)] aspect-square rounded-full p-2 sm:p-3 bg-gradient-to-br from-white via-blue-50 to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-blue-950/40 border border-slate-200 dark:border-slate-700 shadow-[0_25px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_25px_80px_rgba(0,0,0,0.45)] animate-float">
+                <div className="absolute inset-3 rounded-full border border-white/70 dark:border-slate-700/70 pointer-events-none"></div>
+                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700">
+                  <img
+                    src={brandLogoImg}
+                    alt="Johnson Jomah portrait"
+                    className="w-full h-full object-cover object-center [image-rendering:pixelated] scale-[1.02] hover:scale-[1.06] transition-transform duration-700 ease-out"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-
       </section>
 
-      {/* ABOUT ME SECTION */}
-      <section id="about" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-4 bg-[#111115] border border-amber-500/15 rounded-2xl p-6 text-center flex flex-col items-center">
-            <img 
-              src={logoImg} 
-              alt="Johnson Logo" 
-              className="w-24 h-24 rounded-full object-cover mb-4 border-2 border-amber-400/30" 
-            />
-            <h3 className="text-lg font-bold text-white">Johnson J. Nyarusanda</h3>
-            <p className="text-xs text-slate-400 mt-1">Full-Stack and Web Developer Engeneer</p>
+      {/* ABOUT */}
+      <section id="about" className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+          <div className="md:col-span-5 animate-slide-left">
+            <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 shadow-sm">
+              <div className="flex items-center gap-4 mb-6">
+                <img
+                  src={logoImg}
+                  alt="Johnson Jomah"
+                  className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700"
+                />
+                <div>
+                  <h3 className="text-lg font-display italic text-slate-950 dark:text-white">Johnson Jomah</h3>
+                  <p className="text-sm font-bold italic text-slate-600 dark:text-slate-400">Full-Stack &amp; Web Developer Engineer</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {[
+                  { icon: BadgeCheck, text: 'Detail-oriented and quality-focused delivery' },
+                  { icon: Code2, text: 'Modern frontend with maintainable architecture' },
+                  { icon: Server, text: 'Reliable backend APIs and data workflows' },
+                  { icon: Terminal, text: 'Comfortable working in Linux environments' },
+                ].map((item) => (
+                  <div key={item.text} className="flex items-start gap-3">
+                    <div className="mt-0.5 w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-blue-700 dark:text-blue-400 shrink-0">
+                      <item.icon className="w-4 h-4" />
+                    </div>
+                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-semibold italic">{item.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="md:col-span-8">
-            <span className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-2 block">
+          <div className="md:col-span-7 animate-slide-right">
+            <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
               About Me
-            </span>
-            <h2 className="text-3xl font-bold text-white font-serif mb-4">
-              Crafting End-to-End Web Solutions That Scale.
+            </p>
+            <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white leading-tight mb-5">
+              Crafting end-to-end web solutions that are clear, scalable, and built to last.
             </h2>
-            
-            <div className="space-y-4 text-slate-400 text-sm leading-relaxed mb-8">
+
+            <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed mb-8 font-semibold">
               <p>
-                I build complete end-to-end web applications, combining responsive user interfaces with scalable backend server logic and database management under Linux environments.
+                I build complete web applications from concept to deployment, combining
+                responsive user interfaces with scalable backend server logic and structured
+                database management under Linux environments.
               </p>
               <p>
-                My approach is rooted in strategic technical execution—translating ambitious concepts into highly functional, user-centric web applications. I leverage modern frontend architecture paired with robust backend services in Node.js and Express, driving quality with TypeScript to ensure maintainability and high performance.
+                My approach is rooted in strategic technical execution—translating ideas into
+                functional, user-centered products. I leverage modern frontend architecture
+                alongside robust Node.js and Express services, using TypeScript to keep code
+                maintainable, safe, and performant.
               </p>
               <p>
-                Whether designing REST APIs, configuring Linux server environments, or crafting smooth client UI logic, I deliver a unique blend of practical problem-solving and hands-on technical skill focused on stability and speed.
+                Whether designing REST APIs, configuring server environments, or crafting smooth
+                client-side experiences, I bring practical problem-solving and a commitment to
+                professional, durable results.
               </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              <div className="bg-[#111115] border border-amber-500/10 p-4 rounded-xl">
-                <h4 className="text-2xl font-bold text-amber-400">10+</h4>
-                <p className="text-xs text-slate-400 mt-1">Projects Built</p>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                <p className="text-3xl font-display italic font-extrabold text-blue-700 dark:text-blue-400 mb-1">10+</p>
+                <p className="text-sm font-bold italic text-slate-600 dark:text-slate-400">Projects built</p>
               </div>
-              <div className="bg-[#111115] border border-amber-500/10 p-4 rounded-xl">
-                <h4 className="text-2xl font-bold text-amber-400">100%</h4>
-                <p className="text-xs text-slate-400 mt-1">Commitment</p>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                <p className="text-3xl font-display italic font-extrabold text-blue-700 dark:text-blue-400 mb-1">100%</p>
+                <p className="text-sm font-bold italic text-slate-600 dark:text-slate-400">Commitment</p>
               </div>
-              <div className="bg-[#111115] border border-amber-500/10 p-4 rounded-xl">
-                <h4 className="text-2xl font-bold text-amber-400">Linux</h4>
-                <p className="text-xs text-slate-400 mt-1">Ubuntu OS</p>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-5 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                <p className="text-3xl font-display italic font-extrabold text-blue-700 dark:text-blue-400 mb-1">Linux</p>
+                <p className="text-sm font-bold italic text-slate-600 dark:text-slate-400">Ubuntu workflow</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SYSTEM ARCHITECTURE */}
-      <section id="architecture" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10">
-        <div className="mb-10">
-          <span className="text-xs font-mono font-semibold uppercase tracking-widest text-amber-400 block mb-1">
-            System Architecture
-          </span>
-          <h2 className="text-3xl font-bold text-white font-serif">
-            How I Structure Production-Ready Backends
-          </h2>
-          <p className="text-xs text-slate-400 mt-2 max-w-xl">
-            A look at the patterns, caching strategies, and security middlewares I deploy to build fast and reliable server-side systems.
-          </p>
+      {/* SKILLS */}
+      <section id="skills" className="border-y border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f172a]/70 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-end mb-14">
+            <div className="md:col-span-7 animate-fade-in-up">
+              <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
+                Core Skills
+              </p>
+              <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white leading-tight">
+                A practical technical stack built for real-world delivery.
+              </h2>
+            </div>
+            <div className="md:col-span-5 md:text-right animate-fade-in-up delay-200">
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed font-semibold italic">
+                A balanced mix of frontend craft, backend engineering, and systems knowledge
+                to build dependable products end to end.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {SKILL_CATEGORIES.map((category, catIndex) => {
+              const Icon = category.icon;
+              return (
+                <div
+                  key={category.title}
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                  style={{ animationDelay: `${catIndex * 0.1}s` }}
+                >
+                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base font-display italic text-slate-950 dark:text-white">{category.title}</h3>
+                  </div>
+
+                  <div className="space-y-5">
+                    {category.skills.map((skill) => (
+                      <div key={skill.name}>
+                        <div className="flex justify-between items-center gap-4 mb-2">
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-extrabold tracking-[0.16em] text-blue-700 dark:text-blue-400 uppercase mb-0.5 italic">
+                              {skill.prefix}
+                            </p>
+                            <p className="text-sm text-slate-800 dark:text-slate-200 font-bold italic truncate">{skill.name}</p>
+                          </div>
+                          <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 tabular-nums">{skill.percentage}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-200/70 dark:border-slate-700">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-slate-900 via-blue-700 to-blue-500 dark:from-blue-400 dark:via-blue-500 dark:to-cyan-400 animate-grow-width"
+                            style={{ width: `${skill.percentage}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="services" className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 animate-slide-left">
+            <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
+              Services
+            </p>
+            <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white leading-tight mb-5">
+              Professional services built to make your product easier to trust.
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-8 font-semibold italic">
+              From polished UI design to complete full-stack applications, I deliver solutions
+              that are clear, functional, and ready for real-world use.
+            </p>
+
+            <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 mb-8">
+              <div className="text-center p-2">
+                <p className="text-lg font-display italic font-extrabold text-blue-700 dark:text-blue-400">$20+</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-1 font-bold">UI Design</p>
+              </div>
+              <div className="text-center p-2 border-x border-slate-200 dark:border-slate-700">
+                <p className="text-lg font-display italic font-extrabold text-blue-700 dark:text-blue-400">$150+</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-1 font-bold">Full Website</p>
+              </div>
+              <div className="text-center p-2">
+                <p className="text-lg font-display italic font-extrabold text-blue-700 dark:text-blue-400">Custom</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-1 font-bold">Web Apps</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 dark:bg-blue-600 text-white text-sm font-extrabold italic hover:bg-blue-700 dark:hover:bg-blue-500 transition-all duration-300 hover:-translate-y-0.5"
+              >
+                Discuss a Project
+                <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="https://github.com/jomahjohnson4-dot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold italic hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400 transition-all duration-300"
+              >
+                View Repositories
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-5 animate-slide-right">
+            {SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <div
+                  key={service.number}
+                  className="group p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-[0_16px_40px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition-all duration-300 hover:-translate-y-1"
+                >
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-700 group-hover:text-white dark:group-hover:bg-blue-600 transition-colors duration-300">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400 mb-1 italic">
+                          {service.number} / {service.label}
+                        </p>
+                        <h3 className="text-xl font-display italic text-slate-950 dark:text-white">{service.title}</h3>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold italic text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                      {service.price}
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5 pl-0 sm:pl-16 font-semibold">
+                    {service.description}
+                  </p>
+
+                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 sm:ml-16">
+                    <span className="text-xs font-bold italic text-slate-500 dark:text-slate-400">{service.stack}</span>
+                    <span className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center group-hover:bg-blue-700 group-hover:text-white group-hover:border-blue-700 dark:group-hover:bg-blue-600 dark:group-hover:border-blue-600 transition-all duration-300">
+                      <ArrowUpRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          {ARCHITECTURE_STEPS.map((step, index) => (
-            <div
-              key={step.title}
-              className="bg-[#111115] border border-amber-500/15 p-6 rounded-2xl hover:border-amber-400/40 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-mono font-bold text-amber-400">
-                    0{index + 1}.
-                  </span>
-                  <span className="text-[10px] font-mono uppercase bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2 py-0.5 rounded">
-                    {step.badge}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                  {step.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-800/80">
-                {step.techStack.map((tech) => (
-                  <span key={tech} className="text-[10px] font-mono text-slate-300 bg-slate-900 border border-slate-700/50 px-2 py-0.5 rounded">
-                    {tech}
-                  </span>
-                ))}
-              </div>
+        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-2xl bg-slate-950 text-white border border-slate-800">
+          {[
+            { step: '01', text: 'Choose the right service level' },
+            { step: '02', text: 'Define requirements and tech stack' },
+            { step: '03', text: 'Build, deploy, and launch with confidence' },
+          ].map((item) => (
+            <div key={item.step} className="flex items-center gap-3 p-2">
+              <span className="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-300 flex items-center justify-center text-xs font-extrabold font-mono">
+                {item.step}
+              </span>
+              <span className="text-sm text-slate-200 font-bold italic">{item.text}</span>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* Code Snippet Box */}
-        <div className="bg-[#0f0f13] border border-amber-500/20 rounded-xl overflow-hidden shadow-2xl">
-          <div className="bg-[#18181f] px-4 py-3 border-b border-amber-500/10 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-              <span className="ml-2 text-xs font-mono text-slate-400">controllers/analyticsController.ts</span>
+      {/* PROJECTS */}
+      <section id="projects" className="border-y border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f172a]/70 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
+            <div className="max-w-2xl animate-fade-in-up">
+              <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
+                Featured Projects
+              </p>
+              <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white mb-4">
+                Selected work with a focus on clarity and quality.
+              </h2>
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed font-semibold italic">
+                Real products and systems I’ve built, shipped, and continue to refine across web, platform, and product workflows.
+              </p>
+            </div>
+            <a
+              href="https://github.com/jomahjohnson4-dot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold italic hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-700 dark:hover:text-blue-400 hover:-translate-y-0.5 transition-all duration-300 self-start bg-white dark:bg-slate-900"
+            >
+              View All Projects
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          {/* Tabs */}
+          <div className="mb-8 flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: 'All Projects' },
+              { id: 'live', label: 'Live Deployments' },
+              { id: 'uni-chart', label: 'UNI CHART' },
+            ].map((tab) => {
+              const active = projectTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setProjectTab(tab.id as 'all' | 'live' | 'uni-chart')}
+                  className={`px-4 py-2.5 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] italic border transition-all duration-300 ${
+                    active
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600 shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {projectTab !== 'uni-chart' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-slate-200 dark:border-slate-800 bg-slate-200/70 dark:bg-slate-800/70 gap-px rounded-2xl overflow-hidden shadow-sm">
+              {(projectTab === 'live' ? PROJECTS.filter((p) => p.status === 'LIVE') : PROJECTS).map((project) => {
+                const isLive = project.status === 'LIVE';
+                const isProgress = project.status === 'IN PROGRESS';
+                const statusColor = isProgress ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400';
+                const dotColor = isProgress ? 'bg-amber-500' : 'bg-emerald-500';
+                const barColor = isProgress ? 'border-amber-500/70' : 'border-emerald-500/70';
+                return (
+                  <article
+                    key={project.id}
+                    className="group bg-white dark:bg-slate-900 p-6 sm:p-7 flex flex-col min-h-[280px] transition-colors duration-300 hover:bg-slate-50 dark:hover:bg-slate-900/80"
+                  >
+                    {/* Row 1 */}
+                    <div className="flex items-start justify-between gap-4 mb-5">
+                      <h3 className="text-xl sm:text-2xl font-display italic text-slate-950 dark:text-white leading-tight pr-2">
+                        {project.title}
+                      </h3>
+                      <div className={`inline-flex items-center gap-2 shrink-0 text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] uppercase ${statusColor}`}>
+                        <span className={`w-2 h-2 rounded-full ${dotColor} ${isLive ? 'animate-pulse' : ''}`}></span>
+                        <span>{project.status}</span>
+                      </div>
+                    </div>
+
+                    {/* Row 2 */}
+                    <div className={`pl-4 border-l-[3px] ${barColor} mb-4`}>
+                      <p className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 italic font-semibold leading-relaxed">
+                        “{project.hook}”
+                      </p>
+                    </div>
+
+                    {/* Row 3 */}
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold mb-6">
+                      {project.summary}
+                    </p>
+
+                    {/* Row 4 */}
+                    <div className="mt-auto">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-5">
+                        {project.tags.map((tag, i) => (
+                          <span key={tag} className="inline-flex items-center gap-2">
+                            <span>{tag}</span>
+                            {i < project.tags.length - 1 && <span className="text-slate-300 dark:text-slate-600">•</span>}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Row 5 */}
+                      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-5 gap-y-2">
+                        {project.links.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm font-extrabold italic text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
+                          >
+                            <span>{link.label}</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
+                        ))}
+                        {project.note && (
+                          <span className="text-[11px] font-bold italic text-slate-500 dark:text-slate-400">
+                            {project.note}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* UNI CHART main card */}
+              <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-7 shadow-sm">
+                <div className="flex items-start justify-between gap-4 mb-6">
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400 mb-2 italic">UNI CHART</p>
+                    <h3 className="text-2xl sm:text-3xl font-display italic text-slate-950 dark:text-white">Project Delivery Overview</h3>
+                  </div>
+                  <div className="inline-flex items-center gap-2 shrink-0 text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] uppercase text-emerald-600 dark:text-emerald-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>LIVE</span>
+                  </div>
+                </div>
+
+                <div className="pl-4 border-l-[3px] border-blue-600/70 mb-6">
+                  <p className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 italic font-semibold leading-relaxed">
+                    “A clear snapshot of what’s live, shipped, and still evolving.”
+                  </p>
+                </div>
+
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-semibold mb-8">
+                  UNI CHART is a simple project overview that tracks delivery status across my key builds. It highlights live deployments, shipped systems, and active work in one clean view.
+                </p>
+
+                <div className="space-y-5">
+                  {UNI_CHART_METRICS.map((item) => (
+                    <div key={item.label}>
+                      <div className="flex items-center justify-between gap-4 mb-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-extrabold italic text-slate-900 dark:text-slate-100">{item.label}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{item.note}</p>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300 tabular-nums">{item.value}%</span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 overflow-hidden">
+                        <div className={`h-full rounded-full ${item.color} animate-grow-width`} style={{ width: `${item.value}%` }}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* UNI CHART side cards */}
+              <div className="lg:col-span-5 space-y-6">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400 mb-4 italic">Focus Areas</p>
+                  <div className="space-y-4">
+                    {UNI_CHART_FOCUS.map((item) => (
+                      <div key={item.name} className="flex items-center gap-4">
+                        <div className="w-28 sm:w-32 text-xs font-bold italic text-slate-700 dark:text-slate-300">{item.name}</div>
+                        <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 overflow-hidden">
+                          <div className="h-full rounded-full bg-gradient-to-r from-slate-900 via-blue-700 to-blue-500 dark:from-blue-400 dark:via-blue-500 dark:to-cyan-400" style={{ width: `${item.score}%` }}></div>
+                        </div>
+                        <div className="w-10 text-right text-xs font-extrabold text-slate-600 dark:text-slate-400 tabular-nums">{item.score}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-slate-950 text-white border border-slate-800 rounded-2xl p-6 shadow-sm">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-300 mb-4 italic">Live Signals</p>
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
+                      <div>
+                        <p className="text-sm font-extrabold italic">Live products</p>
+                        <p className="text-xs text-slate-400 font-semibold mt-1">PIKI FOOD, Online Voting, Hualink</p>
+                      </div>
+                      <span className="text-lg font-display italic text-blue-300">3</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
+                      <div>
+                        <p className="text-sm font-extrabold italic">Shipped systems</p>
+                        <p className="text-xs text-slate-400 font-semibold mt-1">GlobeRate platform + UI</p>
+                      </div>
+                      <span className="text-lg font-display italic text-blue-300">1</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-extrabold italic">In active build</p>
+                        <p className="text-xs text-slate-400 font-semibold mt-1">Trading Journal</p>
+                      </div>
+                      <span className="text-lg font-display italic text-amber-300">1</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ARCHITECTURE */}
+      <section id="architecture" className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+        <div className="max-w-3xl mb-12 animate-fade-in-up">
+          <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
+            System Architecture
+          </p>
+          <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white mb-4">
+            How I structure production-ready backends
+          </h2>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed font-semibold italic">
+            A practical look at the patterns, caching strategies, and security layers I use
+            to build fast, maintainable, and reliable server-side systems.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          {ARCHITECTURE_STEPS.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.title}
+                className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 rounded-2xl hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-mono font-extrabold text-blue-700 dark:text-blue-400 mb-1">0{index + 1}</p>
+                      <h3 className="text-lg font-display italic text-slate-950 dark:text-white">{step.title}</h3>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-full whitespace-nowrap">
+                    {step.badge}
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5 font-semibold">{step.description}</p>
+
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                  {step.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-md"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Code Snippet */}
+        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl animate-fade-in-up">
+          <div className="px-4 sm:px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-4 bg-slate-900/80">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-red-400/80"></span>
+                <span className="w-3 h-3 rounded-full bg-yellow-400/80"></span>
+                <span className="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span className="text-xs font-mono text-slate-400 truncate">controllers/analyticsController.ts</span>
             </div>
             <button
               onClick={handleCopy}
-              className="text-xs font-mono px-3 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-400 hover:text-black transition-all"
+              className="inline-flex items-center gap-2 text-xs font-bold italic px-3 py-1.5 rounded-lg bg-white/5 text-slate-200 border border-slate-700 hover:bg-blue-600 hover:border-blue-600 hover:text-white transition-all"
             >
-              {copied ? '✓ Copied' : 'Copy Code'}
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copied' : 'Copy code'}
             </button>
           </div>
-          <pre className="p-4 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed">
+          <pre className="p-5 text-[12px] sm:text-[13px] font-mono text-slate-300 overflow-x-auto leading-relaxed">
             <code>{CODE_SNIPPET}</code>
           </pre>
         </div>
       </section>
-         
-         {/* SERVICES SECTION - TAKNEA STUDIO INSPIRED LAYOUT */}
-      <section id="services" className="relative max-w-6xl mx-auto px-6 py-24 border-t border-amber-500/10">
-        
-        {/* Top Split Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left Column: Heading, Brief & Quick Pricing Snapshot */}
-          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-            
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-[1px] bg-amber-400"></span>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 font-semibold">
-                PORTFOLIO & SYSTEM SERVICES
-              </span>
-            </div>
 
-            <h2 className="text-4xl sm:text-5xl font-serif font-extrabold text-white tracking-tight leading-tight">
-              Make your work and products <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500">easier to trust.</span>
+      {/* CONTACT */}
+      <section id="contact" className="max-w-6xl mx-auto px-6 py-20 md:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 animate-slide-left">
+            <p className="text-sm font-extrabold uppercase tracking-[0.22em] text-blue-700 dark:text-blue-400 mb-3 italic">
+              Contact
+            </p>
+            <h2 className="text-3xl md:text-4xl font-display italic text-slate-950 dark:text-white leading-tight mb-5">
+              Let&apos;s build something professional, clear, and dependable.
             </h2>
-
-            <p className="text-slate-400 text-sm leading-relaxed">
-              Start with a responsive UI design, launch a complete full-stack web application, or build an enterprise custom dashboard tailored to your business logic.
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-8 font-semibold italic">
+              Have a project in mind or need a reliable developer to bring your idea to life?
+              I&apos;m open to freelance work, collaborations, and full-time opportunities.
             </p>
 
-            {/* Quick Pricing Summary Bar (Taknea Style) */}
-            <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#0f0f14] border border-amber-500/20 text-center text-xs font-mono">
-              <div className="p-2 border-r border-amber-500/10">
-                <div className="text-amber-400 font-bold">$20+</div>
-                <div className="text-[10px] text-slate-500 uppercase mt-0.5">UI Design</div>
-              </div>
-              <div className="p-2 border-r border-amber-500/10">
-                <div className="text-amber-400 font-bold">$150+</div>
-                <div className="text-[10px] text-slate-500 uppercase mt-0.5">Full Website</div>
-              </div>
-              <div className="p-2">
-                <div className="text-amber-400 font-bold">Custom</div>
-                <div className="text-[10px] text-slate-500 uppercase mt-0.5">Web Apps</div>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="space-y-4">
               <a
-                href="#contact"
-                className="px-5 py-3 rounded-xl bg-amber-400 text-black text-xs font-bold uppercase tracking-wider hover:bg-amber-300 transition-all shadow-[0_0_20px_rgba(251,191,36,0.2)] flex items-center gap-2"
+                href="mailto:jomahjohnson4@gmail.com"
+                className="group flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-md transition-all duration-300"
               >
-                <span>Discuss A Project</span>
-                <span>&rarr;</span>
+                <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-1 italic">Email</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">jomahjohnson4@gmail.com</p>
+                </div>
               </a>
+
               <a
-                href="https://github.com/jomahjohnson4-dot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-3 rounded-xl bg-[#111116] border border-amber-500/20 text-slate-300 hover:text-white hover:border-amber-400/50 text-xs font-bold uppercase tracking-wider transition-all"
+                href="tel:+255781359770"
+                className="group flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-md transition-all duration-300"
               >
-                View Repositories
+                <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                  <Phone className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-1 italic">Phone</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">+255 781 359 770</p>
+                </div>
               </a>
+
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+                <div className="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-blue-400 flex items-center justify-center">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-1 italic">Location</p>
+                  <p className="text-sm font-bold text-slate-900 dark:text-slate-100">Mbeya, Tanzania (EAT)</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-semibold italic">Available for global remote collaboration.</p>
+                </div>
+              </div>
             </div>
 
-          </div>
-
-          {/* Right Column: Service Cards Stack */}
-          <div className="lg:col-span-7 space-y-4">
-            
-            {/* Service 1 */}
-            <div className="group p-6 sm:p-8 rounded-2xl bg-[#0d0d12] border border-amber-500/20 hover:border-amber-400/80 transition-all duration-300 hover:shadow-[0_0_30px_rgba(251,191,36,0.1)] relative overflow-hidden">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 text-lg">
-                    🎨
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono text-amber-500 uppercase tracking-widest font-semibold block">
-                      01 &bull; UI/UX & PROTOTYPING
-                    </span>
-                    <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors font-serif">
-                      UI & Portfolio Design
-                    </h3>
-                  </div>
-                </div>
-                <span className="text-xs font-mono text-slate-400 bg-black/50 px-3 py-1 rounded-full border border-amber-500/20">
-                  From $20
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                Refine an approved design direction, draft responsive client-ready dashboards, or prototype modern web layouts using modern CSS and Tailwind frameworks.
+            <div className="mt-8">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 mb-4 italic">
+                Social &amp; Code Profiles
               </p>
-              <div className="flex justify-between items-center text-[11px] font-mono text-slate-500 pt-4 border-t border-amber-500/10">
-                <span>Tailwind CSS / Figma / Stitch</span>
-                <span className="w-7 h-7 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center group-hover:bg-amber-400 group-hover:text-black transition-all">
-                  &#x2197;
-                </span>
-              </div>
-            </div>
-
-            {/* Service 2 */}
-            <div className="group p-6 sm:p-8 rounded-2xl bg-[#0d0d12] border border-amber-500/20 hover:border-amber-400/80 transition-all duration-300 hover:shadow-[0_0_30px_rgba(251,191,36,0.1)] relative overflow-hidden">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 text-lg">
-                    💻
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono text-amber-500 uppercase tracking-widest font-semibold block">
-                      02 &bull; FULL-STACK LAUNCH
-                    </span>
-                    <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors font-serif">
-                      Full Web Application
-                    </h3>
-                  </div>
-                </div>
-                <span className="text-xs font-mono text-slate-400 bg-black/50 px-3 py-1 rounded-full border border-amber-500/20">
-                  From $150
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                Move from static presentation to a fully responsive, deployed application—powered by React, Node.js backend logic, and robust database management.
-              </p>
-              <div className="flex justify-between items-center text-[11px] font-mono text-slate-500 pt-4 border-t border-amber-500/10">
-                <span>React / Express / PostgreSQL</span>
-                <span className="w-7 h-7 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center group-hover:bg-amber-400 group-hover:text-black transition-all">
-                  &#x2197;
-                </span>
-              </div>
-            </div>
-
-            {/* Service 3 */}
-            <div className="group p-6 sm:p-8 rounded-2xl bg-[#0d0d12] border border-amber-500/20 hover:border-amber-400/80 transition-all duration-300 hover:shadow-[0_0_30px_rgba(251,191,36,0.1)] relative overflow-hidden">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 text-lg">
-                    ⚙️
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono text-amber-500 uppercase tracking-widest font-semibold block">
-                      03 &bull; CUSTOM SYSTEMS
-                    </span>
-                    <h3 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors font-serif">
-                      Backend Systems & APIs
-                    </h3>
-                  </div>
-                </div>
-                <span className="text-xs font-mono text-slate-400 bg-black/50 px-3 py-1 rounded-full border border-amber-500/20">
-                  Scoped to project
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                Custom API integrations, client authentication workflows, Linux server configuration, and optimized network routing solutions.
-              </p>
-              <div className="flex justify-between items-center text-[11px] font-mono text-slate-500 pt-4 border-t border-amber-500/10">
-                <span>Node.js / Linux / REST APIs</span>
-                <span className="w-7 h-7 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center group-hover:bg-amber-400 group-hover:text-black transition-all">
-                  &#x2197;
-                </span>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Bottom Process Bar (Taknea Style B1, B2, B3) */}
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#0c0c10] border border-amber-500/10 text-xs font-mono text-slate-400">
-          <div className="flex items-center gap-3 p-2">
-            <span className="text-amber-400 font-bold">01</span>
-            <span>Choose the service level</span>
-          </div>
-          <div className="flex items-center gap-3 p-2 md:border-l md:border-amber-500/10">
-            <span className="text-amber-400 font-bold">02</span>
-            <span>Define requirements & tech stack</span>
-          </div>
-          <div className="flex items-center gap-3 p-2 md:border-l md:border-amber-500/10">
-            <span className="text-amber-400 font-bold">03</span>
-            <span>Build, deploy & launch</span>
-          </div>
-        </div>
-
-      </section>
-
-         {/* SKILLS SECTION (MATCHED TO PORTFOLIO AMBER THEME) */}
-<section id="skills" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10 bg-[#08080a]">
-  
-  {/* Header Section */}
-  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-16">
-    <div className="md:col-span-7">
-      <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter italic uppercase leading-none font-sans">
-        CORE <br />
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-300 to-amber-600">
-          ENGINE.
-        </span>
-      </h2>
-    </div>
-    <div className="md:col-span-5 md:border-l md:border-amber-500/20 md:pl-8 space-y-2">
-      <p className="text-xs text-slate-400 italic leading-relaxed">
-        A quantified breakdown of technical proficiency across the <span className="text-amber-400 font-semibold font-mono">Tech.Ecosystem</span>.
-      </p>
-      <p className="text-[10px] font-mono tracking-widest text-amber-400 uppercase font-bold">
-        CALCULATED AUGUST 2026
-      </p>
-    </div>
-  </div>
-
-  {/* 3 Column Skills Breakdown */}
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-    {SKILL_CATEGORIES.map((category) => (
-      <div key={category.title} className="space-y-6">
-        
-        {/* Category Header */}
-        <div className="flex items-center gap-3 border-b border-amber-500/20 pb-3">
-          <span className="text-lg">{category.icon}</span>
-          <h3 className="text-xs font-black tracking-widest text-amber-400 uppercase italic font-sans">
-            {category.title}
-          </h3>
-        </div>
-
-        {/* Skill Bars */}
-        <div className="space-y-5">
-          {category.skills.map((skill) => (
-            <div key={skill.name} className="space-y-1.5">
-              <div className="flex justify-between items-center text-[10px] font-mono tracking-wider">
-                <span className="text-slate-300 font-bold">
-                  <span className="text-amber-500/60 mr-1.5">{skill.prefix}</span>
-                  {skill.name}
-                </span>
-                <span className="text-slate-400 font-semibold">{skill.percentage}%</span>
-              </div>
-
-              {/* Matching Amber Gradient Progress Bar */}
-              <div className="w-full bg-slate-900/90 h-1.5 rounded-full overflow-hidden p-[1px] border border-amber-500/20">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 transition-all duration-700 shadow-[0_0_8px_rgba(251,191,36,0.4)]"
-                  style={{ width: `${skill.percentage}%` }}
-                ></div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-
-
-
-      </div>
-    ))}
-  </div>
-
-</section>
-
-      {/* FEATURED PROJECTS */}
-      <section id="projects" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10">
-        <div className="text-center mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-2 block">
-            Featured Projects
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-white font-serif mb-4">
-            A Selection of My Work
-          </h2>
-          <div className="flex justify-center mt-4">
-            <a
-              href="https://github.com/jomahjohnson4-dot"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2 rounded-md text-xs font-semibold border border-amber-400/40 text-amber-400 hover:bg-amber-400 hover:text-black transition-all flex items-center gap-2"
-            >
-              View All Projects <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PROJECTS.map((project) => (
-            <div
-              key={project.id}
-              className="bg-[#111115] border border-amber-500/10 rounded-2xl p-4 flex flex-col justify-between hover:border-amber-400/40 transition-all group"
-            >
-              <div>
-                <div className="w-full h-44 rounded-xl overflow-hidden mb-4 border border-slate-800 bg-slate-900">
-                  <img 
-                    src={project.image} 
-                    alt={project.title} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-                  />
-                </div>
-                <h3 className="text-base font-bold text-white group-hover:text-amber-400 transition-colors mb-3">
-                  {project.title}
-                </h3>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="text-[10px] bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2.5 py-0.5 rounded-full font-mono">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold text-amber-400 hover:underline block"
-                >
-                  View Repository &rarr;
+              <div className="flex flex-wrap gap-3">
+                <a href="https://github.com/jomahjohnson4-dot" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 hover:-translate-y-0.5 transition-all duration-300" aria-label="GitHub" title="GitHub">
+                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                </a>
+                <a href="https://www.instagram.com/iits_johnson7?igsh=MXNjem4wcjFzcjd6dg" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 hover:-translate-y-0.5 transition-all duration-300" aria-label="Instagram" title="Instagram">
+                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 4a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.2-3.55a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+                </a>
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 hover:-translate-y-0.5 transition-all duration-300" aria-label="LinkedIn" title="LinkedIn">
+                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 8.5A1.56 1.56 0 1 1 6.95 5.4a1.56 1.56 0 0 1-.01 3.1zM5.6 9.75h2.7V19H5.6V9.75zM10 9.75h2.59v1.26h.04c.36-.68 1.24-1.4 2.56-1.4 2.74 0 3.25 1.8 3.25 4.14V19h-2.7v-4.66c0-1.11-.02-2.54-1.55-2.54-1.56 0-1.8 1.21-1.8 2.46V19H10V9.75z"/></svg>
+                </a>
+                <a href="https://www.tiktok.com/@techj05?_r=1&_t=ZS-98viyp48yUj" target="_blank" rel="noopener noreferrer" className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-700 hover:-translate-y-0.5 transition-all duration-300" aria-label="TikTok" title="TikTok">
+                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.83.12V9.38a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.64 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V9.28a8.16 8.16 0 0 0 4.91 1.62V7.46a4.85 4.85 0 0 1-1-.77z"/></svg>
                 </a>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      {/* TESTIMONIALS SECTION */}
-      <section id="testimonials" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10 overflow-hidden">
-        <div className="text-center mb-12">
-          <span className="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-2 block">
-            Testimonials
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-white font-serif">
-            What Clients Say
-          </h2>
-        </div>
-
-        <div className="relative w-full overflow-hidden">
-          <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[#0a0a0c] to-transparent z-10 pointer-events-none"></div>
-          <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#0a0a0c] to-transparent z-10 pointer-events-none"></div>
-
-          <div className="animate-marquee-right flex gap-6">
-            {[...TESTIMONIALS, ...TESTIMONIALS].map((item, index) => (
-              <div 
-                key={`${item.id}-${index}`}
-                className="w-80 sm:w-96 shrink-0 bg-[#111115] border border-amber-500/10 rounded-2xl p-6 flex flex-col justify-between hover:border-amber-400/30 transition-all"
-              >
+          <div className="lg:col-span-7 animate-slide-right">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 sm:p-8 shadow-[0_20px_50px_rgba(15,23,42,0.05)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.25)]">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-11 h-11 rounded-xl bg-slate-950 dark:bg-blue-600 text-white flex items-center justify-center">
+                  <Send className="w-5 h-5" />
+                </div>
                 <div>
-                  <span className="text-amber-400 text-3xl font-serif leading-none block mb-3">“</span>
-                  <p className="text-slate-300 text-xs leading-relaxed mb-6">
-                    {item.quote}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-                  <div className="flex items-center gap-3">
-                    <img 
-                      src={item.avatar} 
-                      alt={item.name} 
-                      className="w-10 h-10 rounded-full object-cover border border-amber-400/30"
-                    />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{item.name}</h4>
-                      <p className="text-[10px] text-slate-400">{item.role}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex text-amber-400 text-xs">
-                    ★★★★★
-                  </div>
+                  <h3 className="text-xl font-display italic text-slate-950 dark:text-white">Send a message</h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-semibold italic">Tell me about your project or opportunity.</p>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-         
-       {/* CONTACT / TRANSMISSION SECTION */}
-      <section id="contact" className="max-w-6xl mx-auto px-6 py-20 border-t border-amber-500/10">
-        
-        {/* Main Grid: Form on Left | Direct Contacts on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Side Form */}
-          <div className="lg:col-span-7 bg-[#111115] border border-amber-500/20 rounded-2xl p-6 sm:p-8 shadow-2xl">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="text-amber-400 font-mono font-bold text-lg">&gt;_</span>
-              <h3 className="text-xl sm:text-2xl font-bold text-white font-serif tracking-wider uppercase">
-                Initialize Transmission
-              </h3>
-            </div>
 
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-2">
-                  Sender_Identity
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter full name..."
-                  className="w-full bg-[#0a0a0c] border border-amber-500/20 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 font-mono transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-2">
-                  Return_Address
-                </label>
-                <input
-                  type="email"
-                  placeholder="xxxxxx@example.com"
-                  className="w-full bg-[#0a0a0c] border border-amber-500/20 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 font-mono transition-all"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-2">
-                  Data_Payload
-                </label>
-                <textarea
-                  rows={4}
-                  placeholder="Describe the objective..."
-                  className="w-full bg-[#0a0a0c] border border-amber-500/20 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-400 font-mono transition-all resize-none"
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-mono text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-amber-400/10 flex items-center justify-center gap-2"
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget as HTMLFormElement;
+                  const data = new FormData(form);
+                  const name = String(data.get('name') || '');
+                  const email = String(data.get('email') || '');
+                  const message = String(data.get('message') || '');
+                  const subject = encodeURIComponent(`Portfolio inquiry from ${name || 'Website visitor'}`);
+                  const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+                  window.location.href = `mailto:jomahjohnson4@gmail.com?subject=${subject}&body=${body}`;
+                }}
+                className="space-y-5"
               >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                </svg>
-                <span>Execute Send</span>
-              </button>
-            </form>
-          </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="name" className="block text-sm font-extrabold italic text-slate-700 dark:text-slate-200 mb-2">
+                      Full name
+                    </label>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      required
+                      placeholder="Your name"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/40 transition-all font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-extrabold italic text-slate-700 dark:text-slate-200 mb-2">
+                      Email address
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/40 transition-all font-semibold"
+                    />
+                  </div>
+                </div>
 
-          {/* Right Side Direct Contacts & Location */}
-          <div className="lg:col-span-5 space-y-4">
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 block mb-2">
-              Encrypted Direct Line
-            </span>
+                <div>
+                  <label htmlFor="message" className="block text-sm font-extrabold italic text-slate-700 dark:text-slate-200 mb-2">
+                    Project details
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={6}
+                    required
+                    placeholder="Tell me what you want to build, your timeline, and any key requirements..."
+                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:focus:ring-blue-900/40 transition-all resize-none font-semibold"
+                  ></textarea>
+                </div>
 
-            {/* Email */}
-            <a
-              href="mailto:jomahjohnson4@gmail.com"
-              className="bg-[#111115] border border-amber-500/15 hover:border-amber-400/40 p-4 rounded-xl flex items-center gap-4 transition-all group block"
-            >
-              <div className="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                </svg>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">
-                  Secure_Mail
-                </span>
-                <span className="text-xs font-mono font-semibold text-white group-hover:text-amber-400 transition-colors">
-                  jomahjohnson4@gmail.com
-                </span>
-              </div>
-            </a>
-
-            {/* Phone */}
-            <a
-              href="tel:+255781359770"
-              className="bg-[#111115] border border-amber-500/15 hover:border-amber-400/40 p-4 rounded-xl flex items-center gap-4 transition-all group block"
-            >
-              <div className="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-                </svg>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">
-                  Direct_Line
-                </span>
-                <span className="text-xs font-mono font-semibold text-white group-hover:text-amber-400 transition-colors">
-                  +255 781 359 770
-                </span>
-              </div>
-            </a>
-
-            {/* Geolocation */}
-            <div className="bg-[#111115] border border-amber-500/20 p-5 rounded-xl pt-6">
-              <span className="text-[10px] font-mono text-amber-400 uppercase tracking-widest block mb-1">
-                📍 Geolocation
-              </span>
-              <h4 className="text-sm font-mono font-bold text-white mb-1">
-                MBEYA, TANZANIA (EAT)
-              </h4>
-              <p className="text-[11px] text-slate-400">
-                Available for global remote collaboration.
-              </p>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold italic">
+                    This form opens your email app with the message ready to send.
+                  </p>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 text-white text-sm font-extrabold italic transition-all duration-300 hover:-translate-y-0.5 shadow-sm"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Send Message</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-
         </div>
-
-        {/* Bottom Section: Social Network Nodes */}
-        <div className="mt-12 pt-8 border-t border-amber-500/10">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-400 block mb-4">
-            Social & Code Nodes
-          </span>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            
-            {/* Instagram */}
-            <a
-              href="https://www.instagram.com/iits_johnson7?igsh=MXNjem4wcjFzcjd6dg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-[#111115] border border-amber-500/15 hover:border-amber-400/40 p-4 rounded-xl flex items-center gap-4 transition-all group block"
-            >
-              <div className="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                </svg>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">
-                  Social_Profile
-                </span>
-                <span className="text-xs font-mono font-semibold text-white group-hover:text-amber-400 transition-colors">
-                  Instagram
-                </span>
-              </div>
-            </a>
-
-            {/* TikTok */}
-            <a
-              href="https://www.tiktok.com/@techj05?_r=1&_t=ZS-98viyp48yUj"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-[#111115] border border-amber-500/15 hover:border-amber-400/40 p-4 rounded-xl flex items-center gap-4 transition-all group block"
-            >
-              <div className="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.83.12V9.38a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.64 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V9.28a8.16 8.16 0 0 0 4.91 1.62V7.46a4.85 4.85 0 0 1-1-.77z"/>
-                </svg>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">
-                  Visual_Feed
-                </span>
-                <span className="text-xs font-mono font-semibold text-white group-hover:text-amber-400 transition-colors">
-                  @techj05
-                </span>
-              </div>
-            </a>
-
-            {/* GitHub */}
-            <a
-              href="https://github.com/jomahjohnson4-dot"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-[#111115] border border-amber-500/15 hover:border-amber-400/40 p-4 rounded-xl flex items-center gap-4 transition-all group block"
-            >
-              <div className="w-10 h-10 rounded-lg bg-slate-900 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
-                </svg>
-              </div>
-              <div>
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block">
-                  Source_Control
-                </span>
-                <span className="text-xs font-mono font-semibold text-white group-hover:text-amber-400 transition-colors">
-                  @jomahjohnson4-dot
-                </span>
-              </div>
-            </a>
-
-          </div>
-        </div>
-
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-amber-500/10 py-12 bg-[#08080a]">
-        <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-          
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-3 mb-3">
-              <img 
-                src={logoImg} 
-                alt="Logo" 
-                className="w-8 h-8 rounded-full object-cover border border-amber-400/30" 
-              />
-              <span className="font-bold text-base text-white font-serif tracking-wider">
-                <span className="text-amber-400"></span> THERAPIST
-              </span>
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 py-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 mb-10">
+            <div className="md:col-span-1">
+              <div className="flex items-center gap-3 mb-4">
+                <img
+                  src={brandLogoImg}
+                  alt="Johnson Jomah logo"
+                  className="w-10 h-10 rounded-full object-cover border border-slate-300 dark:border-slate-700 [image-rendering:pixelated]"
+                />
+                <div>
+                  <p className="font-display italic text-slate-950 dark:text-white">Johnson Jomah</p>
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-blue-700 dark:text-blue-400 font-extrabold">Full-Stack Developer</p>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs font-semibold italic">
+                Building clean, reliable, and professional digital experiences with modern web technologies.
+              </p>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              I create digital experiences that are fast, beautiful and built to make an impact.
-            </p>
-          </div>
 
-          <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li><a href="#hero" className="hover:text-amber-400 transition-colors">Home</a></li>
-              <li><a href="#about" className="hover:text-amber-400 transition-colors">About</a></li>
-              <li><a href="#architecture" className="hover:text-amber-400 transition-colors">Architecture</a></li>
-              <li><a href="#services" className="hover:text-amber-400 transition-colors">Services</a></li>
-              <li><a href="#projects" className="hover:text-amber-400 transition-colors">Projects</a></li>
-              <li><a href="#contact" className="hover:text-amber-400 transition-colors">Contact</a></li>
-            </ul>
-          </div>
+            <div>
+              <h4 className="text-sm font-display italic text-slate-950 dark:text-white mb-4">Quick Links</h4>
+              <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400 font-semibold">
+                <li><a href="#about" className="hover:text-blue-700 dark:hover:text-white transition-colors">About</a></li>
+                <li><a href="#skills" className="hover:text-blue-700 dark:hover:text-white transition-colors">Skills</a></li>
+                <li><a href="#services" className="hover:text-blue-700 dark:hover:text-white transition-colors">Services</a></li>
+                <li><a href="#projects" className="hover:text-blue-700 dark:hover:text-white transition-colors">Projects</a></li>
+                <li><a href="#architecture" className="hover:text-blue-700 dark:hover:text-white transition-colors">Architecture</a></li>
+                <li><a href="#contact" className="hover:text-blue-700 dark:hover:text-white transition-colors">Contact</a></li>
+              </ul>
+            </div>
 
-          <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Services</h4>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li>Frontend Engineering</li>
-              <li>Backend & REST APIs</li>
-              <li>UI/UX Design</li>
-              <li>Linux Operations</li>
-            </ul>
-          </div>
+            <div>
+              <h4 className="text-sm font-display italic text-slate-950 dark:text-white mb-4">Services</h4>
+              <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400 font-semibold">
+                <li>Frontend Engineering</li>
+                <li>Backend &amp; REST APIs</li>
+                <li>UI/UX Design</li>
+                <li>Linux Operations</li>
+              </ul>
+            </div>
 
-          <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Contact Info</h4>
-            <ul className="space-y-3 text-xs text-slate-400">
-              <li className="flex items-center gap-2">
-                <span className="text-amber-400">✉</span> jomahjohnson4@gmail.com
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-amber-400">📞</span> +255 781 359 770
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-amber-400">📍</span> Tanzania
-              </li>
-            </ul>
-          </div>
+            <div>
+              <h4 className="text-sm font-display italic text-slate-950 dark:text-white mb-4">Contact</h4>
+              <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400 font-semibold">
+                <li className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                  <a href="mailto:jomahjohnson4@gmail.com" className="hover:text-blue-700 dark:hover:text-white transition-colors">jomahjohnson4@gmail.com</a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                  <a href="tel:+255781359770" className="hover:text-blue-700 dark:hover:text-white transition-colors">+255 781 359 770</a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+                  <span>Tanzania</span>
+                </li>
+              </ul>
 
-          {/* FOLLOW ME SECTION */}
-          <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Follow Me</h4>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              
-              {/* GitHub */}
-              <a
-                href="https://github.com/jomahjohnson4-dot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full border border-amber-500/20 bg-[#111115] flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-all"
-                title="GitHub"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
-                </svg>
-              </a>
-
-              {/* Facebook */}
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full border border-amber-500/20 bg-[#111115] flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-all"
-                title="Facebook"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-              </a>
-
-              {/* Instagram */}
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full border border-amber-500/20 bg-[#111115] flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-all"
-                title="Instagram"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                </svg>
-              </a>
-
-              {/* X.com / Twitter */}
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full border border-amber-500/20 bg-[#111115] flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-all"
-                title="X.com"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-              </a>
-
-              {/* TikTok */}
-              <a
-                href="https://www.tiktok.com/@techj05?_r=1&_t=ZS-98viyp48yUj"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full border border-amber-500/20 bg-[#111115] flex items-center justify-center text-slate-300 hover:text-amber-400 hover:border-amber-400 transition-all"
-                title="TikTok"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .56.04.83.12V9.38a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.64 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.34V9.28a8.16 8.16 0 0 0 4.91 1.62V7.46a4.85 4.85 0 0 1-1-.77z"/>
-                </svg>
-              </a>
-
+              <div className="flex items-center gap-3 mt-5">
+                <a href="https://github.com/jomahjohnson4-dot" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-white hover:border-blue-300 dark:hover:border-blue-500 transition-all" aria-label="GitHub" title="GitHub">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+                </a>
+                <a href="https://www.instagram.com/iits_johnson7?igsh=MXNjem4wcjFzcjd6dg" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-white hover:border-blue-300 dark:hover:border-blue-500 transition-all" aria-label="Instagram" title="Instagram">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 4a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.2-3.55a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+                </a>
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-white hover:border-blue-300 dark:hover:border-blue-500 transition-all" aria-label="LinkedIn" title="LinkedIn">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 8.5A1.56 1.56 0 1 1 6.95 5.4a1.56 1.56 0 0 1-.01 3.1zM5.6 9.75h2.7V19H5.6V9.75zM10 9.75h2.59v1.26h.04c.36-.68 1.24-1.4 2.56-1.4 2.74 0 3.25 1.8 3.25 4.14V19h-2.7v-4.66c0-1.11-.02-2.54-1.55-2.54-1.56 0-1.8 1.21-1.8 2.46V19H10V9.75z"/></svg>
+                </a>
+              </div>
             </div>
           </div>
 
-        </div>
-
-        <div className="max-w-6xl mx-auto px-6 pt-6 border-t border-amber-500/10 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} Johnson John Nyarusanda. All Rights Reserved.</p>
-          <p>Designed & Developed <span className="text-amber-400"></span> by Johnson</p>
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-500 dark:text-slate-500 font-semibold">
+            <p>© {new Date().getFullYear()} Johnson Jomah. All rights reserved.</p>
+            <p className="italic">Designed &amp; developed by <span className="text-blue-700 dark:text-blue-400">Johnson Jomah</span>.</p>
+          </div>
         </div>
       </footer>
     </div>
